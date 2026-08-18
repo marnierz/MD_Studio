@@ -1,0 +1,1060 @@
+/* ==========================================================================
+   Design tokens — mirrors _bmad-output/planning-artifacts/ux-designs/
+   ux-freelance-project-2026-08-10/DESIGN.md. Keep in sync manually.
+   ========================================================================== */
+
+:root {
+  --color-primary: #3B6EA5;
+  --color-primary-dark: #274D78;
+  --color-primary-light: #EAF0F6;
+  --color-accent: #E8934A;
+  --color-accent-ring: #DA8339;
+  --color-background: #FBF8F4;
+  --color-surface: #FFFFFF;
+  --color-text-primary: #2B2621;
+  --color-text-secondary: #6B6259;
+  --color-border: #E4DCD1;
+  --color-success: #4C9A5B;
+
+  --font-family: 'Plus Jakarta Sans', sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --gutter: 24px;
+  --section-gap: 64px;
+}
+
+@media (min-width: 640px) {
+  :root { --section-gap: 96px; }
+}
+
+/* ==========================================================================
+   Reset / base
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--space-8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  background: linear-gradient(165deg, #9BC6EE 0%, #C3DFF6 22%, #EAF0F6 42%, #FBF8F4 62%, #FDEBD8 100%);
+  background-attachment: fixed;
+}
+
+/* Fluid gradient loop — soft blurred blobs drifting slowly behind the
+   content, fixed to the viewport (not tied to scroll). Purely decorative,
+   self-looping, no JS involved. */
+.bg-fluid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-fluid span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(95px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+/* Each blob is confined to its own quadrant (diagonal opposites don't meet),
+   so the only overlaps that ever happen are between palette-adjacent hues —
+   blue↔light-blue, peach↔orange — never blue directly against orange. That's
+   what was producing the muddy brown before. */
+
+/* top-left: blue */
+.bg-fluid span:nth-child(1) {
+  width: 58vw;
+  height: 58vw;
+  top: -15%;
+  left: -15%;
+  background: #9BC6EE;
+  animation: drift-tl 9s ease-in-out infinite;
+}
+
+/* top-right: light blue */
+.bg-fluid span:nth-child(2) {
+  width: 46vw;
+  height: 46vw;
+  top: -10%;
+  right: -12%;
+  background: #C3DFF6;
+  animation: drift-tr 10s ease-in-out infinite;
+}
+
+/* bottom-left: peach/cream */
+.bg-fluid span:nth-child(3) {
+  width: 54vw;
+  height: 54vw;
+  bottom: -18%;
+  left: -12%;
+  background: #FDEBD8;
+  animation: drift-bl 11s ease-in-out infinite;
+}
+
+/* bottom-right: orange accent — the one that used to clash with blue, now
+   kept on the opposite corner from it */
+.bg-fluid span:nth-child(4) {
+  width: 44vw;
+  height: 44vw;
+  bottom: -12%;
+  right: -10%;
+  background: var(--color-accent);
+  opacity: 0.3;
+  animation: drift-br 8s ease-in-out infinite;
+}
+
+@keyframes drift-tl {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(10vw, 8vh) scale(1.18); }
+}
+
+@keyframes drift-tr {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-8vw, 9vh) scale(1.15); }
+}
+
+@keyframes drift-bl {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(9vw, -8vh) scale(1.15); }
+}
+
+@keyframes drift-br {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-9vw, -9vh) scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-fluid span { animation: none; }
+}
+
+section, footer { background: transparent; }
+
+img { max-width: 100%; display: block; }
+
+a { color: inherit; }
+
+h1, h2, h3, p, ul { margin: 0; }
+
+ul { padding: 0; list-style: none; }
+
+.container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+h1, .h1 {
+  font-family: var(--font-family);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 640px) {
+  h1, .h1 { font-size: 2.5rem; }
+}
+
+h2, .h2 {
+  font-family: var(--font-family);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+@media (min-width: 640px) {
+  h2, .h2 { font-size: 1.75rem; }
+}
+
+h3, .h3 {
+  font-family: var(--font-family);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.text-small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* ==========================================================================
+   Sections
+   ========================================================================== */
+
+section {
+  padding: var(--space-16) 0;
+}
+
+@media (min-width: 640px) {
+  section { padding: var(--section-gap) 0; }
+}
+
+section + section {
+  border-top: 1px solid var(--color-border);
+}
+
+.section-intro {
+  margin-bottom: var(--space-8);
+  max-width: 640px;
+}
+
+/* Entrance animation — one per block, disabled under reduced-motion */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 500ms ease, transform 500ms ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Staggered children — cards inside a .stagger container fade up one after
+   another instead of all at once. --i is set per-card in JS. The container
+   itself (also .reveal, so the shared observer still picks it up) has its
+   own fade cancelled here — otherwise it'd double up with the children's
+   animation and everything would look muddy/delayed. */
+.reveal.stagger {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.stagger .card {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 700ms ease, transform 700ms ease;
+  transition-delay: calc(var(--i, 0) * 220ms);
+}
+
+.stagger.is-visible .card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Scroll progress bar — fixed thin strip, width tracks scroll position. */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 100;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .stagger .card {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .scroll-progress {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-family);
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-ring) 100%);
+  color: var(--color-text-primary);
+  box-shadow: 0 0 0 0 rgba(232, 147, 74, 0.5);
+  animation: pulse-whatsapp 2.4s ease-in-out infinite;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+}
+
+@keyframes pulse-whatsapp {
+  0% { box-shadow: 0 0 0 0 rgba(218, 131, 57, 0.35); }
+  70% { box-shadow: 0 0 0 12px rgba(218, 131, 57, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(218, 131, 57, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary { animation: none; }
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+/* ==========================================================================
+   Cards
+   ========================================================================== */
+
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  padding: var(--space-8);
+  box-shadow: 0 2px 6px rgba(43, 38, 33, 0.06);
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+@media (min-width: 640px) {
+  .card { padding: var(--space-12); }
+}
+
+.card:hover {
+  transform: translateY(-4px) scale(1.015);
+  box-shadow: 0 0 0 2px var(--color-accent-ring), 0 14px 26px rgba(43, 38, 33, 0.07);
+  border-color: transparent;
+}
+
+.card h3 {
+  font-size: 1.35rem;
+  margin-bottom: var(--space-3);
+}
+
+.card p {
+  font-size: 1.05rem;
+}
+
+.card p {
+  color: var(--color-text-secondary);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+.badge-circle {
+  width: 48px;
+  height: 48px;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.badge-tag {
+  padding: var(--space-1) var(--space-3);
+}
+
+/* ==========================================================================
+   Hero
+   ========================================================================== */
+
+.hero {
+  padding-top: var(--space-16);
+}
+
+.hero .container {
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .hero .container {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: var(--space-12);
+  }
+}
+
+.hero-subtitle {
+  margin-top: var(--space-4);
+  color: var(--color-text-secondary);
+  max-width: 46ch;
+}
+
+/* ---------- Final CTA chat snippet — placeholder pattern, revisit separately ---------- */
+
+.chat-stream {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-4) 0;
+}
+
+.chat-stream .bubble {
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: var(--space-4) var(--space-6);
+}
+
+/* ---------- Scroll-synced chat mockup (Hero) ---------- */
+
+.chat-track {
+  position: relative;
+}
+
+.chat-viewport {
+  height: 460px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 10px 34px rgba(43, 38, 33, 0.09);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-viewport {
+    position: static;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+.chat-viewport-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  border-top-left-radius: var(--radius-xl);
+  border-top-right-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.55);
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.chat-viewport-body {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.chat-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.chat-header-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+}
+
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+  color: var(--color-surface);
+  font-size: 0.62rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.chat-inner {
+  flex: 1;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  will-change: transform;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-inner { transform: none !important; }
+}
+
+.bubble {
+  max-width: 86%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  box-shadow: 0 4px 12px rgba(43, 38, 33, 0.06);
+}
+
+/* Autoplay bubbles start hidden and fade/pop in one at a time — gives
+   visible feedback on every step even when the box doesn't need to scroll
+   yet (the first couple of short messages fit without any translateY). */
+.chat-inner .bubble {
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  transition: opacity 350ms ease, transform 350ms ease;
+}
+
+.chat-inner .bubble.is-shown {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-inner .bubble {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.bubble p { margin: 0; }
+
+.bubble-meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 400;
+  opacity: 0.65;
+}
+
+.bubble-out .bubble-meta {
+  text-align: right;
+}
+
+.bubble-meta .check {
+  color: var(--color-primary-dark);
+  opacity: 0.9;
+}
+
+.bubble-in {
+  align-self: flex-start;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border-bottom-left-radius: var(--radius-sm);
+}
+
+.bubble-out {
+  align-self: flex-end;
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+.image-placeholder {
+  background: var(--color-primary-light);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-xl);
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-8);
+  aspect-ratio: 4 / 3;
+  max-height: 380px;
+  font-size: 1rem;
+}
+
+/* ==========================================================================
+   Pain grid
+   ========================================================================== */
+
+.pain-grid {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .pain-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Textured card — used for "serious" content (pain + promises): matter-of-
+   fact, no color, just a faint paper grain. Deliberately not decorated —
+   trust content reads more credible plain than dressed up. */
+.pain-grid .card,
+.promise-grid .card {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+/* Big-number stat cards (pain block) — the number is the headline, the
+   sentence just supports it, instead of burying the number mid-paragraph. */
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-number {
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  line-height: 1;
+}
+
+.stat-headline {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: var(--space-2) 0 var(--space-1);
+}
+
+.stat-context {
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+}
+
+/* ==========================================================================
+   Services list
+   ========================================================================== */
+
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.service-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #FFF6EC 0%, #FFFFFF 65%);
+  border-color: #F3DDBE;
+  box-shadow: 0 6px 20px rgba(232, 147, 74, 0.10);
+}
+
+.service-card::before {
+  content: '';
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 150px;
+  height: 150px;
+  background: radial-gradient(circle, var(--color-accent) 0%, transparent 70%);
+  opacity: 0.22;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.service-card-body {
+  flex: 1 1 260px;
+  position: relative;
+  z-index: 1;
+}
+
+.service-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background: rgba(232, 147, 74, 0.16);
+  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-3);
+}
+
+.service-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.service-card > .badge-tag {
+  position: relative;
+  z-index: 1;
+}
+
+.service-card.is-open {
+  background: var(--color-primary-light);
+  border-color: transparent;
+}
+
+.service-card.is-open::before {
+  display: none;
+}
+
+/* ==========================================================================
+   Process list
+   ========================================================================== */
+
+.process-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.process-step {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-sm) var(--radius-lg) var(--radius-lg) var(--radius-sm);
+}
+
+.process-step .step-body {
+  flex: 1;
+}
+
+.process-step .badge-circle {
+  margin-top: var(--space-1);
+}
+
+.process-arrow {
+  display: none;
+}
+
+/* Desktop: 2x2 "snake" reading order (top-left → top-right → bottom-right →
+   bottom-left) with connecting arrows as grid cells — not absolutely
+   positioned, so they can't drift out of alignment with the cards. */
+@media (min-width: 768px) {
+  .process-grid {
+    grid-template-columns: 1fr 56px 1fr;
+    grid-template-rows: auto 56px auto;
+    gap: 0;
+  }
+
+  .process-step-1 { grid-column: 1; grid-row: 1; }
+  .process-arrow-1 { grid-column: 2; grid-row: 1; }
+  .process-step-2 { grid-column: 3; grid-row: 1; }
+  .process-arrow-2 { grid-column: 3; grid-row: 2; }
+  .process-step-3 { grid-column: 3; grid-row: 3; }
+  .process-arrow-3 { grid-column: 2; grid-row: 3; transform: scaleX(-1); }
+  .process-step-4 { grid-column: 1; grid-row: 3; }
+
+  .process-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-accent);
+  }
+
+  .process-arrow svg {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* ==========================================================================
+   Promises grid
+   ========================================================================== */
+
+.promise-grid {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .promise-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ==========================================================================
+   Team carousel
+   ========================================================================== */
+
+.team-card {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .team-card { grid-template-columns: 1.1fr 0.9fr; }
+}
+
+.team-photo {
+  width: 100%;
+  aspect-ratio: 6 / 5;
+  max-height: 520px;
+  object-fit: cover;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 10px 30px rgba(43, 38, 33, 0.09);
+}
+
+.team-text {
+  position: relative;
+}
+
+.team-panel {
+  display: none;
+}
+
+.team-panel.is-active {
+  display: block;
+}
+
+.team-panel h3 {
+  margin-bottom: var(--space-4);
+}
+
+.team-panel ul {
+  margin: var(--space-4) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.team-panel li {
+  padding-left: var(--space-4);
+  position: relative;
+  color: var(--color-text-secondary);
+}
+
+.team-panel li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--color-primary);
+}
+
+.team-panel .facts-label {
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-top: var(--space-4);
+  display: block;
+}
+
+.dots {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: var(--color-border);
+  padding: 0;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dot::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: #C9BBA6;
+  transition: background-color 200ms ease, transform 200ms ease;
+}
+
+.dot:hover::before {
+  background: var(--color-accent-ring);
+}
+
+.dot.is-active::before {
+  background: var(--color-accent);
+  transform: scale(1.25);
+  box-shadow: 0 0 0 3px rgba(232, 147, 74, 0.25);
+}
+
+/* ==========================================================================
+   Testimonial slot (placeholder, not currently rendered — see State Patterns)
+   ========================================================================== */
+
+.testimonial-slot {
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+/* ==========================================================================
+   Final CTA + footer
+   ========================================================================== */
+
+.final .container {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .final .container { grid-template-columns: 1.15fr 0.85fr; gap: var(--space-12); }
+}
+
+footer {
+  padding: var(--space-8) 0 var(--space-16);
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+footer a {
+  text-decoration: none;
+  color: var(--color-text-secondary);
+}
+
+footer a:hover {
+  color: var(--color-primary);
+}
+
+/* ==========================================================================
+   Contact form (final block)
+   ========================================================================== */
+
+.contact-form-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  padding: var(--space-8);
+  box-shadow: 0 10px 30px rgba(43, 38, 33, 0.07);
+}
+
+.contact-form-intro {
+  margin: 0 0 var(--space-6);
+  color: var(--color-text-secondary);
+}
+
+.form-field {
+  display: block;
+  margin-bottom: var(--space-4);
+}
+
+.form-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.form-optional {
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  font-family: var(--font-family);
+  font-size: 1rem;
+  color: var(--color-text-primary);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  min-height: 44px;
+}
+
+.form-field textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-light);
+}
+
+.form-submit {
+  width: 100%;
+  margin-top: var(--space-2);
+  border: none;
+  animation: none;
+}
+
+.contact-form-success {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-4);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  text-align: center;
+}
